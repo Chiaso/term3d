@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from term3d.config import DEFAULT, config, template
-from term3d.install import build_executable, managed_manifest, MANIFEST
+from term3d.install import build_executable, managed_manifest
 from term3d.objects import NAMES, LABELS, COLORS, mesh
 from term3d.renderer import render
 

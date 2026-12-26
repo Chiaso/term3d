@@ -1,5 +1,4 @@
 """3D-Motiv: Bassschlüssel."""
-from math import sin, cos, tau
 from ..geometry import MeshBuilder
 
 NAME = 'bass'

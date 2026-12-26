@@ -1,5 +1,4 @@
 """3D-Motiv: Debian-Swirl."""
-from math import sin, cos, tau
 from ..geometry import MeshBuilder
 
 NAME = 'debian'

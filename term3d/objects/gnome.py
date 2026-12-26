@@ -1,5 +1,5 @@
 """3D-Motiv: GNOME OS."""
-from math import sin, cos, tau
+from math import tau
 from ..geometry import MeshBuilder
 
 NAME = 'gnome'

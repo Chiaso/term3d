@@ -1,5 +1,4 @@
 """3D-Motiv: Steinbock."""
-from math import sin, cos, tau
 from ..geometry import MeshBuilder
 
 NAME = 'steinbock'

@@ -1,5 +1,4 @@
 """Plattformfunktionen und stabiler Startpfad für Quellcode und ZIP-App."""
-import os
 import re
 import subprocess
 import sys

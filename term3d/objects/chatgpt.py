@@ -1,5 +1,5 @@
 """3D-Motiv: ChatGPT."""
-from math import sin, cos, tau
+from math import tau
 from ..geometry import MeshBuilder
 
 NAME = 'chatgpt'

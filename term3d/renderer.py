@@ -1,7 +1,7 @@
 """Projektion, Z-Buffer, Beleuchtung und Unicode-Braille-Ausgabe."""
 import math
 import random
-from math import sin, cos, tau
+from math import sin
 from .objects import mesh, COLORS
 
 ESC = "\033["
