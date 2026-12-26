@@ -264,3 +264,16 @@ For development, Ruff provides linting and formatting checks:
 ruff check .
 ruff format --check .
 ```
+
+## License
+
+The original Term3D source code is licensed under the
+[MIT License](LICENSE).
+
+Copyright (c) 2026 Chiaso.
+
+Third-party logos and trademarks are not covered by the MIT License
+and remain subject to their respective owners' terms.
+
+Term3D is an independent project and is not affiliated with or
+endorsed by the respective trademark owners.
