@@ -16,8 +16,6 @@ Term3D renderer. Dot appearance may vary with your terminal font.*
 
 ## Full demonstration
 
-The video was recorded before the trefoil knot was added.
-
 https://github.com/user-attachments/assets/b2009e55-b9c5-44b2-b26c-167eafecb14d
 
 ## Features
