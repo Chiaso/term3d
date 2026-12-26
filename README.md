@@ -7,13 +7,22 @@ characters and 24-bit ANSI colors. Each character represents a grid of 2 × 4
 dots. A software renderer handles perspective-free projection, hidden surfaces,
 and lighting without a graphics library.
 
-## Demo
+| Bass clef | Trefoil knot |
+| :---: | :---: |
+| ![Rotating gold bass clef](docs/bass.gif) | ![Rotating violet trefoil knot](docs/knot.gif) |
+
+*Animated previews generated from the actual Braille masks and colors of the
+Term3D renderer. Dot appearance may vary with your terminal font.*
+
+## Full demonstration
+
+The video was recorded before the trefoil knot was added.
 
 https://github.com/user-attachments/assets/b2009e55-b9c5-44b2-b26c-167eafecb14d
 
 ## Features
 
-- Ten built-in 3D objects, including Linux logos and mathematical shapes.
+- Eleven built-in 3D objects, including Linux logos and mathematical shapes.
 - Original object colors, custom RGB colors, and animated color schemes.
 - Configurable rotation speed, size, frame rate, and particle transitions.
 - Interactive rotation, zoom, pause, and object selection.
@@ -146,6 +155,7 @@ entries while retaining existing settings and enabled/disabled objects.
 | `steinbock` | Capricorn |
 | `torus` | Torus |
 | `music-heart` | Music heart |
+| `knot` | Trefoil knot |
 
 ## How to create a new object
 
@@ -243,6 +253,7 @@ term3d/
     steinbock.py
     torus.py
     music_heart.py
+    knot.py
 tests/
   test_term3d.py
   render_v20.json
@@ -277,3 +288,6 @@ and remain subject to their respective owners' terms.
 
 Term3D is an independent project and is not affiliated with or
 endorsed by the respective trademark owners.
+
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution
+and applicable third-party license information.

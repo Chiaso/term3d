@@ -9,6 +9,7 @@ from . import (
     chatgpt,
     debian,
     gnome,
+    knot,
     music_heart,
     steinbock,
     torus,
@@ -26,6 +27,7 @@ _MODULES = (
     steinbock,
     torus,
     music_heart,
+    knot,
 )
 REGISTRY = {module.NAME: module for module in _MODULES}
 LABELS = {name: module.LABEL for name, module in REGISTRY.items()}

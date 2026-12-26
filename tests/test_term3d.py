@@ -35,6 +35,7 @@ class ObjectTests(unittest.TestCase):
                 "steinbock",
                 "torus",
                 "music-heart",
+                "knot",
             ),
         )
         for name in NAMES:
@@ -46,6 +47,14 @@ class ObjectTests(unittest.TestCase):
                     self.assertTrue(all(0 <= i < len(points) for i in indices))
                     self.assertEqual(len(normal), 3)
                     self.assertLess(ink, len(COLORS[name]))
+
+    def test_trefoil_knot_render(self):
+        front = render(0, 54, 27, 2, 1, "knot", None)
+        side = render(1.2, 54, 27, 2, 1, "knot", None)
+        for frame in (front, side):
+            self.assertEqual(len(frame), 27)
+            self.assertTrue(any("⣿" in line for line in frame))
+        self.assertNotEqual(front, side)
 
     def test_v20_render_regression(self):
         cases = json.loads((ROOT / "tests/render_v20.json").read_text())
@@ -77,6 +86,14 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(loaded["objects"], ["bass", "torus"])
             self.assertEqual(loaded["width"], 38)
             self.assertIn('# "music-heart",', template(loaded))
+            self.assertIn('# "knot",', template(loaded))
+
+    def test_knot_configuration(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "config.toml"
+            p.write_text('objects = ["knot"]\n')
+            with patch("term3d.config.CONFIG", p):
+                self.assertEqual(config()["objects"], ["knot"])
 
     def test_new_object(self):
         with tempfile.TemporaryDirectory() as d:
