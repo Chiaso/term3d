@@ -1,4 +1,4 @@
-"""3D-Motiv: Arch Linux."""
+"""3D object: Arch Linux."""
 
 import math
 
@@ -7,7 +7,7 @@ LABEL = "Arch Linux"
 COLORS = [(22, 162, 253)]
 
 
-# Kontur im Uhrzeigersinn, inklusive des elliptischen Torbogens.
+# Clockwise outline, including the elliptical arch.
 outline = [
     (50, 0),
     (55, 12),

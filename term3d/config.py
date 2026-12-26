@@ -1,4 +1,4 @@
-"""TOML-Konfiguration, Validierung und Farben."""
+"""TOML configuration, validation and colors."""
 
 import colorsys
 import json
@@ -36,17 +36,17 @@ DEFAULT = {
 
 
 def template(c):
-    """Die Reihenfolge aktiver Motive bleibt beim Erweitern erhalten."""
+    """Preserve the order of enabled objects when updating the configuration."""
     lines = [
-        "# Term3D · Python ab 3.11",
-        "# h/l und j/k drehen, +/- Tempo, i/o Zoom, Leertaste Pause, c Farbe, n weiter, q Ende",
-        "# terminal = aktuelle Shell bzw. gemeinsame Zellij-Sitzung, gnome = gesamter Desktop mit eigenem Kitty-Fenster",
+        "# Term3D · Python 3.11 or later",
+        "# h/l and j/k rotate, +/- speed, i/o zoom, Space pause, c color, n next, q quit",
+        "# terminal = current shell or shared Zellij session, gnome = entire desktop with a separate Kitty window",
         f'idle_mode = "{c["idle_mode"]}"',
-        "# Leerlauf in Sekunden. 0 deaktiviert die Automatik.",
+        "# Idle time in seconds. 0 disables automatic activation.",
         f"idle_seconds = {c['idle_seconds']}",
         "",
-        "# Ein # vor dem Namen deaktiviert das Motiv. Kommas bitte stehen lassen.",
-        "# Mindestens ein Motiv muss aktiv bleiben. Die Reihenfolge gilt bei shuffle = false.",
+        "# Prefix an object name with # to disable it. Keep the commas.",
+        "# At least one object must remain enabled. This order applies when shuffle = false.",
         "objects = [",
     ]
     for name in dict.fromkeys([*c["objects"], *NAMES]):
@@ -54,25 +54,25 @@ def template(c):
         lines.append(f'    {marker}"{name}",'.ljust(22) + "# " + LABELS[name])
     lines.extend(["]", ""])
     comments = {
-        "switch_seconds": "Sekunden pro Motiv einschließlich Übergang",
+        "switch_seconds": "Seconds per object including the transition",
         "color": (
-            "\n# logo, arch, mint, amber, violet, ice, white, red, gold, orange, #RRGGBB, cycle oder rainbow\n"
-            "# logo verwendet die Originalfarben der Motive."
+            "\n# logo, arch, mint, amber, violet, ice, white, red, gold, orange, #RRGGBB, cycle or rainbow\n"
+            "# logo uses the original colors of each object."
         ),
-        "interactive": "\n# Steuerung im Bildschirmschoner (--watch und --saver)",
-        "control_mode": "hotkey = Aktivierungstaste, direct = sofort, disabled = jede Taste beendet",
-        "control_key": "space, tab oder ein druckbares ASCII-Zeichen außer q und Q",
-        "control_timeout": "Sekunden bis zur Rückkehr zur Animation, 0 = kein Timeout",
-        "period": "\n# Sekunden pro Umdrehung",
-        "width": "Maximale Startbreite in Zeichen",
-        "fps": "Bilder pro Sekunde",
+        "interactive": "\n# Screensaver controls (--watch and --saver)",
+        "control_mode": "hotkey = activation key, direct = immediate control, disabled = any key exits",
+        "control_key": "space, tab or a printable ASCII character other than q and Q",
+        "control_timeout": "Seconds before returning to the animation, 0 = no timeout",
+        "period": "\n# Seconds per revolution",
+        "width": "Maximum initial width in characters",
+        "fps": "Frames per second",
     }
     for key in DEFAULT:
         if key in ("idle_mode", "idle_seconds", "objects"):
             continue
         if key == "custom_colors":
             lines.append(
-                '# Eigene Farben für c und cycle, z. B. custom_colors = { pink = "#FF1493" }'
+                '# Custom colors for c and cycle, e.g. custom_colors = { pink = "#FF1493" }'
             )
             entries = [f'{name} = "{value}"' for name, value in c[key].items()]
             lines.append("custom_colors = {" + ", ".join(entries) + "}")
@@ -85,7 +85,7 @@ def template(c):
 
 
 def saved_in_git(path, data):
-    # Nur eine bytegleiche Datei im letzten Commit ersetzt die Sicherung.
+    # Skip the backup only if the last Git commit contains identical bytes.
     try:
         result = subprocess.run(
             ["git", "-C", str(path.parent), "cat-file", "blob", "HEAD:./" + path.name],
@@ -103,17 +103,17 @@ def install_config(c, update):
     CONFIG.parent.mkdir(parents=True, exist_ok=True)
     data = template(c)
     if tomllib.loads(data) != c:
-        raise ValueError("Fehler beim Erzeugen der Konfiguration")
+        raise ValueError("Failed to generate the configuration")
     if not CONFIG.exists():
         with CONFIG.open("x", encoding="utf-8") as f:
             f.write(data)
-        print("Angelegt:", CONFIG)
+        print("Created:", CONFIG)
     elif not update or CONFIG.read_text(encoding="utf-8") == data:
-        print("Unverändert:", CONFIG)
+        print("Unchanged:", CONFIG)
     else:
         if CONFIG.is_symlink():
             raise ValueError(
-                "Die Konfiguration ist ein Symlink. Bitte das Ziel von Hand bearbeiten."
+                "The configuration is a symbolic link. Edit the target manually."
             )
         old = CONFIG.read_bytes()
         if not saved_in_git(CONFIG, old):
@@ -121,13 +121,13 @@ def install_config(c, update):
                 dir=CONFIG.parent, prefix="config.toml.", suffix=".bak", delete=False
             ) as backup:
                 backup.write(old)
-            print("Sicherung:", backup.name)
+            print("Backup:", backup.name)
         with tempfile.NamedTemporaryFile(
             dir=CONFIG.parent, mode="w", encoding="utf-8", delete=False
         ) as tmp:
             tmp.write(data)
         os.replace(tmp.name, CONFIG)
-        print("Aktualisiert:", CONFIG)
+        print("Updated:", CONFIG)
 
 
 PALETTE = {
@@ -162,9 +162,9 @@ def config():
         custom = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
         for key, value in custom.items():
             if key not in c:
-                raise ValueError(f"Unbekannte Einstellung {key}")
+                raise ValueError(f"Unknown setting {key}")
             if isinstance(c[key], bool) and type(value) is not bool:
-                raise ValueError(key + " muss true oder false sein")
+                raise ValueError(key + " must be true or false")
         c.update(custom)
     for k, lo, hi in [
         ("width", 8, 160),
@@ -175,31 +175,31 @@ def config():
         ("rainbow_seconds", 1, 600),
     ]:
         if type(c[k]) is not int or not lo <= c[k] <= hi:
-            raise ValueError(f"{k} muss eine ganze Zahl zwischen {lo} und {hi} sein")
+            raise ValueError(f"{k} must be an integer between {lo} and {hi}")
     if c["idle_mode"] not in ("terminal", "gnome"):
-        raise ValueError('idle_mode muss "terminal" oder "gnome" sein')
+        raise ValueError('idle_mode must be "terminal" or "gnome"')
     if c["control_mode"] not in ("hotkey", "direct", "disabled"):
-        raise ValueError("control_mode muss hotkey, direct oder disabled sein")
+        raise ValueError("control_mode must be hotkey, direct or disabled")
     key = c["control_key"]
     if not isinstance(key, str) or not (
         key in ("space", "tab")
         or (len(key) == 1 and "!" <= key <= "~" and key not in "qQ")
     ):
         raise ValueError(
-            "control_key muss space, tab oder ein ASCII-Zeichen außer q/Q sein"
+            "control_key must be space, tab or an ASCII character other than q/Q"
         )
     if type(c["control_timeout"]) is not int or not 0 <= c["control_timeout"] <= 86400:
-        raise ValueError("control_timeout muss zwischen 0 und 86400 liegen")
+        raise ValueError("control_timeout must be between 0 and 86400")
     objs = c["objects"]
     if not isinstance(objs, list) or not objs or any(x not in NAMES for x in objs):
         raise ValueError(
-            "objects braucht mindestens einen Eintrag aus " + ", ".join(NAMES)
+            "objects must contain at least one entry from " + ", ".join(NAMES)
         )
     c["objects"] = list(dict.fromkeys(objs))
     custom = c["custom_colors"]
     if not isinstance(custom, dict):
         # Invalid configuration values are reported as ValueError.
-        raise ValueError("custom_colors muss eine TOML-Tabelle sein")  # noqa: TRY004
+        raise ValueError("custom_colors must be a TOML table")  # noqa: TRY004
     for k, v in custom.items():
         if not re.fullmatch("[a-z][a-z0-9_-]{0,30}", k) or k in (
             *PALETTE,
@@ -207,15 +207,15 @@ def config():
             "cycle",
             "rainbow",
         ):
-            raise ValueError(f"Unzulässiger oder bereits belegter Farbname: {k}")
+            raise ValueError(f"Invalid or reserved color name: {k}")
         if not isinstance(v, str) or not re.fullmatch("#[0-9a-fA-F]{6}", v):
-            raise ValueError(f"Farbe {k} muss das Format #RRGGBB haben")
+            raise ValueError(f"Color {k} must use the #RRGGBB format")
     color = c["color"]
     if not isinstance(color, str) or (
         color not in (*palette(c), "logo", "cycle", "rainbow")
         and not re.fullmatch("#[0-9a-fA-F]{6}", color)
     ):
-        raise ValueError("Ungültige Farbe")
+        raise ValueError("Invalid color")
     return c
 
 

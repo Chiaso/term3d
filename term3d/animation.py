@@ -1,4 +1,4 @@
-"""Interaktive Animationsschleife und Tastatursteuerung."""
+"""Interactive animation loop and keyboard controls."""
 
 import fcntl
 import math
@@ -22,13 +22,13 @@ from .runtime import gnome_idle
 
 
 def monitor_desktop(stop, activity):
-    """Ermittle die Zeit der letzten Benutzereingabe außerhalb der Render-Schleife."""
+    """Track the last user activity outside the rendering loop."""
     while not stop.is_set():
         try:
             idle = gnome_idle()
             activity[0] = time.monotonic() - idle
         except (OSError, ValueError, subprocess.SubprocessError):
-            # Die lokale Bedienung funktioniert auch bei einem D-Bus-Ausfall.
+            # Local controls remain available if D-Bus fails.
             pass
         stop.wait(0.25)
 
@@ -92,8 +92,8 @@ def animate(args, c, master=None, modes=None, group=None):
             now = time.monotonic()
             if group and group.stamp() != args.overlay:
                 return
-            # Zeit für die Zustellung der lokalen Taste an Kitty lassen.
-            # Eine neue globale Eingabe beendet auch eine pausierte Animation.
+            # Allow time for Kitty to receive local key events.
+            # New desktop activity also stops a paused animation.
             if desktop and activity[0] > local_input + 0.08:
                 if pending_wake is None:
                     pending_wake = now
@@ -161,20 +161,20 @@ def animate(args, c, master=None, modes=None, group=None):
                         f"{ESC}{1 + (area - h) // 2 + i};{1 + (cols - w) // 2}H" + line
                     )
             if footer and cols > 2:
-                state = "PAUSE" if paused else "INTERAKTIV"
+                state = "PAUSED" if paused else "INTERACTIVE"
                 zoom = round(
                     100 * w / max(1, min(c["width"], cols - 2, int((area - 2) * ratio)))
                 )
                 caption = (
                     f" {state} | {LABELS[name]} {index % len(objects) + 1}/{len(objects)}"
-                    f" | {zoom}% | {period / speed:.1f} s/U | {c['color']} | Ziel {c['fps']} FPS"
+                    f" | {zoom}% | {period / speed:.1f} s/rev | {c['color']} | Target {c['fps']} FPS"
                 )
-                hints = [" ? Hilfe   Esc zurück   q Ende   n/p Motiv   Leertaste Pause"]
+                hints = [" ? Help   Esc Back   q Quit   n/p Object   Space Pause"]
                 if help_open:
                     hints = [
-                        " h/l horizontal   j/k vertikal   i/o Zoom   +/- Tempo",
-                        " n/p Motiv   c Farbe   r Ansicht zurücksetzen   Leertaste Pause",
-                        " ? Hilfe schließen   Esc zurück   q Ende",
+                        " h/l Horizontal   j/k Vertical   i/o Zoom   +/- Speed",
+                        " n/p Object   c Color   r Reset view   Space Pause",
+                        " ? Close help   Esc Back   q Quit",
                     ]
                 for pos, line in enumerate(([caption] + hints)[:footer]):
                     style = (
@@ -204,7 +204,7 @@ def animate(args, c, master=None, modes=None, group=None):
                 keys = os.read(0, 4096)
                 if not keys:
                     return
-                # Eingabesequenzen für Fokus und Maus nicht als normale Tasten werten.
+                # Handle focus and mouse sequences separately from ordinary keys.
                 if (
                     keys.endswith(b"\x1b") or re.search(rb"\x1b\[(?:<[0-9;]*)?$", keys)
                 ) and select.select([0], [], [], 0.025)[0]:

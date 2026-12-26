@@ -1,4 +1,4 @@
-"""3D-Motiv: Android."""
+"""3D object: Android."""
 
 from math import tau
 

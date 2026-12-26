@@ -1,4 +1,4 @@
-"""3D-Motiv: Torus."""
+"""3D object: Torus."""
 
 from math import cos, sin, tau
 

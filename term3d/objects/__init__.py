@@ -1,4 +1,4 @@
-"""Registrierung der Motive: Reihenfolge entspricht der Standardkonfiguration."""
+"""Object registry in default configuration order."""
 
 from functools import lru_cache
 

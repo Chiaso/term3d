@@ -1,4 +1,4 @@
-"""3D-Motiv: ChatGPT."""
+"""3D object: ChatGPT."""
 
 from math import tau
 
@@ -11,7 +11,7 @@ COLORS = [(241, 249, 255)]
 
 def build_mesh():
     builder = MeshBuilder()
-    # Sechs um jeweils 60 Grad versetzte, geschlossene Bandprofile.
+    # Six closed band profiles, each rotated by 60 degrees.
     for i in range(6):
         a = i * tau / 6
         band = builder.arc(-10, -47, 47, 47, -0.60, -tau / 2, 24)

@@ -1,3 +1,3 @@
-"""Term3D – modularer Terminal-Bildschirmschoner."""
+"""Term3D – modular terminal screensaver."""
 
 __version__ = "21"

@@ -1,4 +1,4 @@
-"""Regressionstests ohne externe Pakete."""
+"""Regression tests without external packages."""
 
 import hashlib
 import io

@@ -1,4 +1,4 @@
-"""3D-Motiv: Debian-Swirl."""
+"""3D object: Debian-Swirl."""
 
 from ..geometry import MeshBuilder
 
@@ -10,8 +10,8 @@ COLORS = [(215, 10, 83)]
 def build_mesh():
     builder = MeshBuilder()
     # Debian Open Use Logo © 1999 Software in the Public Interest, Inc.
-    # https://www.debian.org/logos/ – vereinfachte, extrudierte Neuzeichnung.
-    # Diese Motivgeometrie steht unter CC BY-SA 3.0
+    # https://www.debian.org/logos/ – simplified extruded redraw.
+    # This object geometry is licensed under CC BY-SA 3.0.
     # https://creativecommons.org/licenses/by-sa/3.0/
     path = [(57, 99)]
 

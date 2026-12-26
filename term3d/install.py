@@ -1,4 +1,4 @@
-"""Erzeugt und installiert eine eigenständige Python-ZIP-App mit Fish-Helfern."""
+"""Build and install a standalone Python ZIP app with Fish helpers."""
 
 import hashlib
 import io
@@ -47,7 +47,7 @@ def build_executable():
 
 
 def managed_manifest(data):
-    """Erkennt unveränderte ZIP-Apps früherer modularer Installationen."""
+    """Recognize unmodified ZIP apps from earlier modular installations."""
     if not data or not data.startswith(SHEBANG):
         return None
     try:
@@ -77,9 +77,9 @@ def managed_manifest(data):
 
 
 def fish_completion():
-    """Statische Vorschläge aus derselben Motivliste wie argparse."""
+    """Static completions from the same object registry as argparse."""
     lines = [
-        "# Term3D – automatisch erstellte Fish-Vervollständigung",
+        "# Term3D – automatically generated Fish completions",
         "function __term3d_objects",
     ]
     for name, label in sorted(LABELS.items()):
@@ -88,26 +88,26 @@ def fish_completion():
         [
             "end",
             "complete -c term3d -f",
-            "complete -c term3d -l version -d 'Version anzeigen'",
-            "complete -c term3d -s h -l help -d 'Hilfe anzeigen'",
-            "complete -c term3d -l object -x -a '(__term3d_objects)' -d 'Ein einzelnes Motiv anzeigen'",
-            "complete -c term3d -l shell -x -a 'fish bash zsh' -d 'Shell für den Wächter'",
+            "complete -c term3d -l version -d 'Show version'",
+            "complete -c term3d -s h -l help -d 'Show help'",
+            "complete -c term3d -l object -x -a '(__term3d_objects)' -d 'Show a single object'",
+            "complete -c term3d -l shell -x -a 'fish bash zsh' -d 'Shell for the idle monitor'",
         ]
     )
     for flag, text in {
-        "saver": "Bildschirmschoner direkt starten",
-        "preview": "Aktive Motive je sechs Sekunden zeigen",
-        "watch": "Inaktivität überwachen",
-        "check": "Wirksame Konfiguration anzeigen",
-        "init": "Fehlende Konfiguration anlegen",
-        "update-config": "Konfiguration sichern und ergänzen",
-        "install-fish": "Programm, Autostart und Vervollständigung installieren",
+        "saver": "Start the screensaver immediately",
+        "preview": "Show each enabled object for six seconds",
+        "watch": "Monitor idle time",
+        "check": "Show effective configuration",
+        "init": "Create configuration if missing",
+        "update-config": "Back up and update configuration",
+        "install-fish": "Install the command, autostart and completions",
     }.items():
         lines.append(f"complete -c term3d -l {flag} -d '{text}'")
     return "\n".join(lines) + "\n"
 
 
-FISH_START = """# Term3D – nur für neue interaktive Terminals
+FISH_START = """# Term3D – for new interactive terminals only
 if status is-interactive
     fish_add_path --global "$HOME/.local/bin"
     if isatty stdin; and isatty stdout; and not set -q TERM3D_OFF
@@ -122,14 +122,15 @@ end
 
 
 def previous_startup(data):
-    # Erlaubt nur die bekannten Startdateien, einschließlich der manuellen
-    # exec-Korrektur. Einrückung und Leerzeilen sind dabei unerheblich.
+    # Accept only known startup files, including the manual
+    # exec fix. Indentation and blank lines are ignored.
     def normalized(text):
         return [line.strip() for line in text.splitlines() if line.strip()]
 
     actual = normalized(data.decode("utf-8", errors="replace"))
     for v in range(3, 10):
         script = f"$HOME/.local/share/term3d/term3d_v{v}.py"
+        # Keep the original German header for exact legacy-file recognition.
         original = f"""# Term3D – nur für neue interaktive Terminals
 if status is-interactive; and isatty stdin; and isatty stdout; and not set -q TERM3D_OFF
     if not set -q TERM3D_SESSION; or test "$TERM3D_SESSION" != (command tty)
@@ -159,8 +160,10 @@ def install_fish():
         (completion, fish_completion().encode(), 0o644),
         (hook, FISH_START.encode(), 0o644),
     ]
-    # Automatisches Upgrade nur für unveränderte Originaldateien von v10 bis v20.
+    # Automatically upgrade only unmodified original files from v10 to v20.
     previous = {
+        # Original German startup hook used by earlier releases.
+        hook: "4777a5131fb44681c9a89ef799f043a75e093a0eb792548327567266a0dab8b7",
         target: "de35949762d1212f09a5ae55a8419b19537ad5970148121fed20426fd09d8efe",
         completion: "23d4355d908838dcf1b7d9d31a12f50df8545eab28c455f234e43872b1cf7b18",
     }
@@ -203,7 +206,7 @@ def install_fish():
     changes = []
     for path, content, mode in items:
         if path.is_symlink() or (path.exists() and not path.is_file()):
-            raise ValueError(f"{path} ist belegt. Installation abgebrochen.")
+            raise ValueError(f"{path} is occupied. Installation aborted.")
         old = path.read_bytes() if path.exists() else None
         if (
             old is not None
@@ -223,7 +226,7 @@ def install_fish():
                 managed.get(path),
             )
         ):
-            raise ValueError(f"{path} enthält andere Daten. Keine Datei überschrieben.")
+            raise ValueError(f"{path} contains other data. No files overwritten.")
         if old != content or (path == target and not os.access(path, os.X_OK)):
             changes.append((path, content, mode, old))
     fish = shutil.which("fish")
@@ -239,7 +242,7 @@ def install_fish():
                 dir=path.parent, prefix="term3d.old.", suffix=".bak", delete=False
             ) as b:
                 b.write(old)
-            print("Fish-Sicherung:", b.name)
+            print("Backup:", b.name)
         with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
             tmp.write(content)
             os.fchmod(tmp.fileno(), mode)
@@ -250,12 +253,12 @@ def install_fish():
             elif not path.is_symlink() and path.read_bytes() == old:
                 os.replace(staging, path)
             else:
-                raise ValueError(f"{path} wurde während der Installation geändert.")
+                raise ValueError(f"{path} changed during installation.")
         finally:
             staging.unlink(missing_ok=True)
     for path, _, _ in items:
         print(path)
-    print("Aktiv ab dem nächsten Fish-Start. Test: term3d --check")
+    print("Active when Fish next starts. Test: term3d --check")
     if fish:
         result = subprocess.run(
             [
@@ -271,10 +274,10 @@ def install_fish():
         )
         offered = {line.split("\t")[0] for line in result.stdout.splitlines()}
         if set(NAMES) <= offered:
-            print(f"Fish-Test erfolgreich: alle {len(NAMES)} Motive verfügbar.")
+            print(f"Fish completion test passed: all {len(NAMES)} objects available.")
         else:
             print(
-                "Fish-Vervollständigung bitte mit Tab prüfen.",
+                "Check Fish completions with Tab.",
                 result.stderr,
                 file=sys.stderr,
             )

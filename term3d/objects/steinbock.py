@@ -1,16 +1,16 @@
-"""3D-Motiv: Steinbock."""
+"""3D object: Capricorn."""
 
 from ..geometry import MeshBuilder
 
 NAME = "steinbock"
-LABEL = "Steinbock"
+LABEL = "Capricorn"
 COLORS = [(255, 209, 94)]
 
 
 def build_mesh():
     builder = MeshBuilder()
 
-    # Geschwungene Ziffernform mit offener Schleife nach der Bildvorlage.
+    # Curved glyph with an open loop based on the reference image.
     def stroke(start, *segments):
         path = [start]
         for seg in segments:

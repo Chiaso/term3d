@@ -1,4 +1,4 @@
-"""3D-Bildschirmschoner im Terminal. h/l und j/k drehen, +/- Tempo, i/o Zoom, Leertaste Pause, c Farbe, n weiter, q Ende."""
+"""3D terminal screensaver. h/l and j/k rotate, +/- speed, i/o zoom, Space pause, c color, n next, q quit."""
 
 import argparse
 import os
@@ -22,38 +22,40 @@ def main():
     parser.add_argument(
         "--saver",
         action="store_true",
-        help="Bildschirmschoner mit konfigurierbarer Steuerung",
+        help="Start the screensaver with configurable controls",
     )
     mode.add_argument(
         "--install-fish",
         action="store_true",
-        help="Befehl, Vervollständigung und Fish-Autostart installieren",
+        help="Install the command, Fish completions and autostart",
     )
     mode.add_argument(
-        "--check", action="store_true", help="Wirksame Einstellungen anzeigen"
+        "--check", action="store_true", help="Show the effective configuration"
     )
     mode.add_argument(
         "--update-config",
         action="store_true",
-        help="Alle Motive eintragen, bisherige Werte behalten und alte Datei sichern",
+        help="Add all objects, preserve existing values and back up the old file",
     )
     mode.add_argument(
-        "--init", action="store_true", help="Konfiguration einmalig anlegen"
+        "--init", action="store_true", help="Create the configuration if missing"
     )
     parser.add_argument(
         "--watch",
         action="store_true",
-        help="Shell mit Inaktivitätstimer im aktuellen Terminal starten",
+        help="Start a shell with an idle timer in the current terminal",
     )
-    parser.add_argument("--shell", help="Shell für --watch, sonst $SHELL")
+    parser.add_argument("--shell", help="Shell for --watch, defaults to $SHELL")
     mode.add_argument(
-        "--preview", action="store_true", help="Aktive Motive je sechs Sekunden"
+        "--preview",
+        action="store_true",
+        help="Show each enabled object for six seconds",
     )
     mode.add_argument("--objekt", dest="object", choices=NAMES, help=argparse.SUPPRESS)
     mode.add_argument(
         "--object",
         choices=NAMES,
-        help="Ausschließlich dieses Motiv anzeigen, n ist deaktiviert",
+        help="Show only this object (n is disabled)",
     )
     args = parser.parse_args()
     c = config()
@@ -67,20 +69,20 @@ def main():
     if args.check:
         print(
             CONFIG,
-            "(Datei geladen)" if CONFIG.exists() else "(Standardwerte, keine Datei)",
+            "(file loaded)" if CONFIG.exists() else "(defaults, no file)",
         )
         print(template(c), end="")
         return
     if not (
         sys.stdout.isatty() and sys.stdin.isatty() and os.tcgetpgrp(0) == os.getpgrp()
     ):
-        parser.error("Bitte im Vordergrund ohne & starten.")
+        parser.error("Run in the foreground without &.")
     if args.watch:
         if args.preview or args.saver:
-            parser.error("--watch ist ein eigenständiger Modus")
+            parser.error("--watch is a standalone mode")
         shell = shutil.which(args.shell or os.getenv("SHELL") or "fish")
         if not shell:
-            parser.error("Shell nicht gefunden. Bitte --shell fish angeben.")
+            parser.error("Shell not found. Specify --shell fish.")
         return watch(args, shell)
     return animate(args, c)
 

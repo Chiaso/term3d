@@ -1,4 +1,4 @@
-"""Terminal-, GNOME- und Zellij-Leerlaufüberwachung."""
+"""Idle monitoring for terminals, GNOME and Zellij."""
 
 import errno
 import fcntl
@@ -27,7 +27,7 @@ def send(fd, data):
 
 
 def desktop_watch(args, stop, settings):
-    # Die D-Bus-Abfrage darf weder Tasteneingaben noch Shell-Ausgaben blockieren.
+    # D-Bus queries must not block keyboard input or shell output.
     folder = (
         Path(os.environ.get("XDG_RUNTIME_DIR") or Path.home() / ".cache") / "term3d"
     )
@@ -51,7 +51,7 @@ def desktop_watch(args, stop, settings):
                         continue
                 try:
                     if child and child.poll() is None:
-                        # Das GNOME-Fenster beobachtet die Aktivität selbst.
+                        # The GNOME window monitors activity itself.
                         fired = True
                         stop.wait(0.35)
                         continue
@@ -86,7 +86,7 @@ def desktop_watch(args, stop, settings):
                 except (ValueError, OSError, subprocess.SubprocessError) as error:
                     if not warned:
                         print(
-                            "\r\nTerm3D: GNOME-Modus benötigt Mutter, gdbus und Kitty.",
+                            "\r\nTerm3D: GNOME mode requires Mutter, gdbus and Kitty.",
                             error,
                             file=sys.stderr,
                             flush=True,
@@ -103,7 +103,7 @@ def desktop_watch(args, stop, settings):
 
 
 class ZellijGroup:
-    """Gemeinsame Aktivität pro Zellij-Sitzung, ohne Speicherung von Eingaben."""
+    """Shared activity per Zellij session, without recording input."""
 
     def __init__(self):
         session = os.environ.get("ZELLIJ_SESSION_NAME", "")
@@ -138,7 +138,7 @@ class ZellijGroup:
         return f
 
     def focused(self):
-        # Nur bei eindeutiger Zuordnung zum aktiven Client starten.
+        # Start only when the active client can be identified unambiguously.
         report = subprocess.check_output(
             self.cli + ["action", "list-clients"],
             stdin=subprocess.DEVNULL,
@@ -155,7 +155,7 @@ class ZellijGroup:
 
     def supervise(self, args, stop, settings):
         if not self.pane.isdigit() or not self.session:
-            print("Term3D: Zellij-Sitzung oder Pane-ID fehlt.", file=sys.stderr)
+            print("Term3D: Missing Zellij session or pane ID.", file=sys.stderr)
             return
         registered = self.lock("terminal_" + self.pane)
         if not registered:
@@ -193,7 +193,7 @@ class ZellijGroup:
                 if not current or not re.fullmatch(r"terminal_[0-9]+", current):
                     stop.wait(2)
                     continue
-                # Ein unüberwachtes aktives Pane darf nicht überdeckt werden.
+                # Do not overlay an active pane that is not monitored.
                 check = self.lock(current)
                 if check:
                     check.close()
@@ -267,9 +267,9 @@ class ZellijGroup:
 
 
 def watch(args, shell):
-    """Eine interaktive Shell im eigenen Pseudoterminal, mit wählbarem Leerlaufmodus."""
+    """Run an interactive shell in its own pseudoterminal with a selectable idle mode."""
     if os.getenv("TERM3D_SESSION") == os.ttyname(0):
-        raise ValueError("Term3D läuft in diesem Terminal bereits.")
+        raise ValueError("Term3D is already running in this terminal.")
     cfg = config()
     group = (
         ZellijGroup()
@@ -280,8 +280,8 @@ def watch(args, shell):
     )
     original = termios.tcgetattr(0)
     initial = fcntl.ioctl(0, termios.TIOCGWINSZ, bytes(8))
-    # Das Kind erbt die normalen Zeileneinstellungen, erst danach wird der
-    # äußere Anschluss in den Rohmodus versetzt.
+    # The child inherits the normal terminal settings before the
+    # outer terminal is switched to raw mode.
     pid, master = pty.fork()
     if pid == 0:
         try:
@@ -330,7 +330,7 @@ def watch(args, shell):
         tty.setraw(0, termios.TCSANOW)
         os.set_blocking(master, False)
         while True:
-            # Nie eine zweite Vollbildansicht über Vim, less oder Zellij legen.
+            # Never overlay a second full-screen view on Vim, less or Zellij.
             if time.monotonic() >= check_at:
                 check_at = time.monotonic() + 1
                 try:
@@ -418,7 +418,7 @@ def watch(args, shell):
         for sig, handler in previous.items():
             signal.signal(sig, handler)
         os.close(master)
-        # Beim Schließen der PTY erhält die Shell SIGHUP.
+        # Closing the PTY sends SIGHUP to the shell.
         for _ in range(25):
             done, status = os.waitpid(pid, os.WNOHANG)
             if done:

@@ -1,20 +1,20 @@
-"""3D-Motiv: Ubuntu (klassisch)."""
+"""3D object: Ubuntu (classic)."""
 
 from math import cos, sin, tau
 
 from ..geometry import MeshBuilder
 
 NAME = "ubuntu"
-LABEL = "Ubuntu (klassisch)"
+LABEL = "Ubuntu (classic)"
 COLORS = [(255, 185, 33), (244, 87, 27), (216, 45, 75)]
 
 
 def build_mesh():
     builder = MeshBuilder()
-    # Klassisches dreifarbiges Ubuntu-Emblem.
+    # Classic three-color Ubuntu emblem.
     for i in range(3):
         a = tau / 2 + i * tau / 3
-        # Kreisbogen mit Aussparung für den Kopf der nächsten Figur.
+        # Circular arc with a cutout for the head of the next figure.
         path = builder.arc(0, 0, 39, 39, -0.98, -0.31, 10)
         path += builder.arc(43, 0, 13, 13, -1.98, -tau + 1.98, 14)
         path += builder.arc(0, 0, 39, 39, 0.31, 0.98, 10)

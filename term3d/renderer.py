@@ -1,4 +1,4 @@
-"""Projektion, Z-Buffer, Beleuchtung und Unicode-Braille-Ausgabe."""
+"""Projection, Z-buffer, lighting and Unicode Braille output."""
 
 import math
 import random
@@ -11,7 +11,7 @@ BITS = ((1, 8), (2, 16), (4, 32), (64, 128))
 
 
 def fill(poly, light, width, height, depth, pixels):
-    """Polygone zeilenweise füllen und pro Punkt die vorderste Fläche behalten."""
+    """Fill polygons by scanline and keep the frontmost surface at each point."""
     edges = list(zip(poly, poly[1:] + poly[:1]))
     for y in range(
         max(0, math.ceil(min(p[1] for p in poly))),
@@ -81,7 +81,7 @@ def render(angle, cols, rows, ratio, progress, name, rgb, pitch=0):
         fill([points[i] for i in indices], (light, ink), w, h, depth, pixels)
 
     if progress < 1:
-        # Gleicher Startpunkt je Partikel in allen Frames.
+        # Use the same starting point for each particle in every frame.
         rng = random.Random(179)
         cloud = [0.0] * len(pixels)
         for k, brightness in enumerate(pixels):

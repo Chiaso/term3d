@@ -1,4 +1,4 @@
-"""Gemeinsame Mathematik und Geometrie für extrudierte Motive."""
+"""Shared mathematics and geometry for extruded objects."""
 
 import math
 from math import cos, sin, tau
@@ -23,7 +23,7 @@ class MeshBuilder:
         return self.points, self.faces
 
     def shape(self, path, ink=0, thickness=6):
-        # Geschlossene, beidseitige Reliefs mit nach außen gerichteten Normalen.
+        # Closed, double-sided reliefs with outward-facing normals.
         pairs = list(zip(path, path[1:] + path[:1]))
         if sum(x * v - y * u for (x, y), (u, v) in pairs) < 0:
             path = path[::-1]
@@ -76,7 +76,7 @@ class MeshBuilder:
         self.shape(self.turned(path, angle, x, y), ink, z)
 
     def smooth(self, path, ink=0, z=5):
-        # Geschlossene kubische Kurve durch die Stützpunkte.
+        # Closed cubic curve through the control points.
         p = path[-1:] + path + path[:2]
         out = []
         for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):

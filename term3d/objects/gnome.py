@@ -1,4 +1,4 @@
-"""3D-Motiv: GNOME OS."""
+"""3D object: GNOME OS."""
 
 from math import tau
 

@@ -1,9 +1,9 @@
-"""3D-Motiv: Bassschlüssel."""
+"""3D object: Bass clef."""
 
 from ..geometry import MeshBuilder
 
 NAME = "bass"
-LABEL = "Bassschlüssel"
+LABEL = "Bass clef"
 COLORS = [(255, 185, 69)]
 
 

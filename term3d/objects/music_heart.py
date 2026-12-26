@@ -1,14 +1,14 @@
-"""3D-Motiv: Notenschlüssel-Herz."""
+"""3D object: Clef heart."""
 
 import math
 
 NAME = "music-heart"
-LABEL = "Notenschlüssel-Herz"
+LABEL = "Clef heart"
 COLORS = [(218, 39, 55)]
 
 
-# Konturen des vom Nutzer gelieferten Notenschlüssel-Herzens.
-# Außenringe und Innenringe (Aussparungen) behalten ihre Orientierung.
+# Contours of the clef heart supplied by the user.
+# Outer and inner rings (cutouts) retain their orientation.
 MUSIC_HEART_CONTOURS = (
     (
         (23.593, -50.981),
@@ -284,8 +284,8 @@ MUSIC_HEART_CONTOURS = (
 
 def build_mesh():
     points, faces = [], []
-    # Ein gemeinsamer ebener Umriss mit doppelt durchlaufenen Verbindungen:
-    # Die Scanline-Füllung nach der Gerade/Ungerade-Regel erhält alle Löcher.
+    # A shared planar outline with connecting edges traversed twice:
+    # Even-odd scanline filling preserves all holes.
     count = sum(map(len, MUSIC_HEART_CONTOURS))
     thickness = 3.5
     for z in (thickness, -thickness):
