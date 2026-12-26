@@ -1,4 +1,5 @@
 """Plattformfunktionen und stabiler Startpfad für Quellcode und ZIP-App."""
+
 import re
 import subprocess
 import sys
@@ -18,11 +19,22 @@ def entry_command():
 def gnome_idle():
     """Mutter liefert die Leerlaufzeit in Millisekunden."""
     output = subprocess.check_output(
-        ["gdbus","call","--session","--dest","org.gnome.Mutter.IdleMonitor",
-         "--object-path","/org/gnome/Mutter/IdleMonitor/Core",
-         "--method","org.gnome.Mutter.IdleMonitor.GetIdletime"],
-        text=True, stderr=subprocess.PIPE, timeout=2)
-    result = re.fullmatch(r"\s*\(\s*(?:uint64\s+)?(\d+)\s*,\s*\)\s*",output)
+        [
+            "gdbus",
+            "call",
+            "--session",
+            "--dest",
+            "org.gnome.Mutter.IdleMonitor",
+            "--object-path",
+            "/org/gnome/Mutter/IdleMonitor/Core",
+            "--method",
+            "org.gnome.Mutter.IdleMonitor.GetIdletime",
+        ],
+        text=True,
+        stderr=subprocess.PIPE,
+        timeout=2,
+    )
+    result = re.fullmatch(r"\s*\(\s*(?:uint64\s+)?(\d+)\s*,\s*\)\s*", output)
     if not result:
         raise ValueError("Unerwartete Antwort von Mutter")
-    return int(result.group(1))/1000
+    return int(result.group(1)) / 1000

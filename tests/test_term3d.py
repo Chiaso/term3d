@@ -1,4 +1,5 @@
 """Regressionstests ohne externe Pakete."""
+
 import hashlib
 import io
 import json
@@ -13,7 +14,7 @@ from unittest.mock import patch
 
 from term3d.config import DEFAULT, config, template
 from term3d.install import build_executable, managed_manifest
-from term3d.objects import NAMES, LABELS, COLORS, mesh
+from term3d.objects import COLORS, LABELS, NAMES, mesh
 from term3d.renderer import render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,8 +22,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ObjectTests(unittest.TestCase):
     def test_registry(self):
-        self.assertEqual(NAMES, ("bass", "arch", "debian", "chatgpt", "android",
-                                 "gnome", "ubuntu", "steinbock", "torus", "music-heart"))
+        self.assertEqual(
+            NAMES,
+            (
+                "bass",
+                "arch",
+                "debian",
+                "chatgpt",
+                "android",
+                "gnome",
+                "ubuntu",
+                "steinbock",
+                "torus",
+                "music-heart",
+            ),
+        )
         for name in NAMES:
             with self.subTest(name=name):
                 self.assertIn(name, LABELS)
@@ -37,8 +51,15 @@ class ObjectTests(unittest.TestCase):
         cases = json.loads((ROOT / "tests/render_v20.json").read_text())
         for case in cases:
             with self.subTest(**case):
-                lines = render(case["angle"], 54, 27, 2, case["progress"],
-                               case["name"], case["rgb"])
+                lines = render(
+                    case["angle"],
+                    54,
+                    27,
+                    2,
+                    case["progress"],
+                    case["name"],
+                    case["rgb"],
+                )
                 digest = hashlib.sha256("\n".join(lines).encode()).hexdigest()
                 self.assertEqual(digest, case["sha256"])
 
@@ -76,7 +97,10 @@ class InstallTests(unittest.TestCase):
         data = build_executable()
         output = io.BytesIO()
         output.write(b"#!/usr/bin/env python3\n")
-        with zipfile.ZipFile(io.BytesIO(data)) as original, zipfile.ZipFile(output, "w") as new:
+        with (
+            zipfile.ZipFile(io.BytesIO(data)) as original,
+            zipfile.ZipFile(output, "w") as new,
+        ):
             for name in original.namelist():
                 body = original.read(name)
                 if name == "term3d/cli.py":
@@ -88,12 +112,25 @@ class InstallTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "term3d.pyz"
             p.write_bytes(build_executable())
-            self.assertEqual(subprocess.check_output([sys.executable, str(p), "--version"],
-                                                     cwd=d, text=True).strip(), "Term3D 21")
-            child = subprocess.check_output([sys.executable, "-c",
-                "import sys; sys.path.insert(0,sys.argv[1]); "
-                "from term3d.runtime import entry_command; print(entry_command()[1])",
-                str(p)], cwd=d, text=True).strip()
+            self.assertEqual(
+                subprocess.check_output(
+                    [sys.executable, str(p), "--version"], cwd=d, text=True
+                ).strip(),
+                "Term3D 21",
+            )
+            child = subprocess.check_output(
+                [
+                    sys.executable,
+                    "-c",
+                    (
+                        "import sys; sys.path.insert(0,sys.argv[1]); "
+                        "from term3d.runtime import entry_command; print(entry_command()[1])"
+                    ),
+                    str(p),
+                ],
+                cwd=d,
+                text=True,
+            ).strip()
             self.assertEqual(child, str(p))
 
 
